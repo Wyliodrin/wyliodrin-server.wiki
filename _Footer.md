@@ -1,1 +1,0 @@
-For more information contact the package maintainer at [matei.rm94@gmail.com](mailto:matei.rm94@gmail.com)
