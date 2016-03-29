@@ -46,3 +46,37 @@ dpkg-buildpackage -us -uc -j4
 ```
 
 This command will create the **.deb**, **.tar.gz** and **.dsc** files the parent directory.
+
+
+
+# Uploading the packages
+In order to upload your packages on a server so they can get be retrieved via **apt-get**, follow this steps:
+  1. On your server (example: **http://wyliodrin.com/**), create this hierarchy of files:
+```
+public
+  debian
+    udooneo
+      dists
+        trusty
+          main
+            binary-armhf
+              Packages.gz
+      packages
+        wyliodrin-server-3.21
+          wyliodrin-server_3.21-1.dsc
+          wyliodrin-server_3.21-1.tar.gz
+          wyliodrin-server_3.21-1_armhf.changes
+          wyliodrin-server_3.21-1_armhf.deb
+        ...
+```
+  2. In order to create the **Packages.gz** compressed file, run:
+```
+mv debian/udooneo
+dpkg-scanpackages packages /dev/null | gzip -9c > dists/trusty/main/binary-armhf/Packages.gz
+```
+  3. Add this line to **/etc/apt/sources.list**:
+```
+deb http://wyliodrin.com/public/debian/udooneo trusty main
+```
+
+For more information visit [Debian Repository HOWTO (Obsolete Documentation)](https://www.debian.org/doc/manuals/repository-howto/repository-howto).
