@@ -71,7 +71,7 @@ public
 ```
   2. In order to create the **Packages.gz** compressed file, run:
 ```
-mv debian/udooneo
+cd debian/udooneo
 dpkg-scanpackages packages /dev/null | gzip -9c > dists/trusty/main/binary-armhf/Packages.gz
 ```
   3. Add this line to **/etc/apt/sources.list**:
