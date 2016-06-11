@@ -40,8 +40,8 @@
   <shells xmlns="wyliodrin" gadgetid="matei94_pie@wyliodrin.com" request="42" action="close" shellid="0" />
 </message>
 
-<-- SENT Close Response -->
-<-- The shell with the shellid equal to 0 was closed successfully with code 0 -->
+<!-- SENT Close Response -->
+<!-- The shell with the shellid equal to 0 was closed successfully with code 0 -->
 <message from="matei94_pie@wyliodrin.com" to="matei94@wyliodrin.com">
   <shells xmlns="wyliodrin" request="42" action="close" shellid="0" code="0"/>
 </message>
