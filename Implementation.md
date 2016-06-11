@@ -1,4 +1,12 @@
 # Architecture
+# Technologies used
+  * CMake
+  * Jansson
+  * Strophe
+  * Redis Pub/Sub
+  * MessagePack
+  * Base64 (Ryan Martell's implementation)
+
 # Reading the configuration files using Jansson
 # XMPP communication using Strophe
 # Virtual filesystem using FUSE protocol
