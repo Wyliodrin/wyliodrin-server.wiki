@@ -5,6 +5,7 @@
   * Strophe
   * Redis Pub/Sub
   * MessagePack
+  * Fuse
   * Base64 (Ryan Martell's implementation)
 
 # Reading the configuration files using Jansson
