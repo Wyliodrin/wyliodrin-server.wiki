@@ -142,6 +142,10 @@ If for some reason FUSE is not available, the files will be fetched from **Wylio
 
 # Log protocol
 
+The user must be able to investigate the status of his board. For this purpose, the **Wyliodrin Cloud** provides such an investigation tool.
+
+
+
 ```
 URL = https://wyliodrin.com/gadgets/logs/matei94_pie@wyliodrin.com
 
