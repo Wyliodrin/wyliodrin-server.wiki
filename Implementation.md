@@ -105,6 +105,8 @@ int main() {
 <!-- Same flow is followed for the rest of the files listed in the project's directory -->
 ```
 
+## Alternative to FUSE
+
 
 
 
