@@ -296,7 +296,24 @@ Project has errors
 
 
 # Signals handling protocol
+```
+http://wyliodrin.com/signals/send
 
+{
+  "projectid": "51de9855-37fd-421d-86bc-ed9ee1ffabfa",
+  "gadgetid": "matei94_pie@wyliodrin.com",
+  "userid": "0ad465cc-3b9f-4484-b54f-13b54d349fe0",
+  "data": [
+    {
+      "timestamp": 1466347407.8789999,
+      "signals": {
+        "signal3": 100.0
+      }
+    }
+  ],
+  "session": "65"
+}
+```
 
 
 
