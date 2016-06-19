@@ -271,6 +271,25 @@ Project has errors
 
 
 # Communication protocol
+``` xml
+3) "communication_client:greeting"
+4) "{\"from\": \"matei94_pie@wyliodrin.com/c2b0c909\", \"data\": \"\\\"Hello\\\"\"}"
+
+<!-- SEND: Communication message to B -->
+<message to="matei94_pieB@wyliodrin.com">
+	<communication port="greeting" xmlns="wyliodrin">IkhlbGxvIg==</communication>
+</message> 
+
+<!-- RECEIVED: Message from A -->
+<message to="matei94_pieB@wyliodrin.com" from="matei94_pieA@wyliodrin.com/c2b0c909">
+	<communication port="greeting" xmlns="wyliodrin">
+		IkhlbGxvIg==
+	</communication>
+</message> 
+
+3) "communication_server:greeting"
+4) "{\"data\": \"\\\"Hello\\\"\", \"id\": \"matei94_pie@wyliodrin.com\"}"
+```
 
 
 
