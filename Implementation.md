@@ -29,9 +29,35 @@
 
 
 
-# Virtual filesystem using FUSE protocol
+# Virtual filesystem
 
-## Example of XMPP message exchange between Cloud and wyliodrind
+As the source code and all related files are stored in the **Wyliodrin Cloud**, there must be a way for the files to be fetched on the board. This is accomplished using **FUSE**.
+
+## What is FUSE
+
+**FUSE** (Filesystem in Userspace) is an interface for userspace programs to export a filesystem to the Linux kernel.
+
+A high level overview of how FUSE work is this: 
+  * The virtual filesystem in mapped to mount point (directory in your filesystem). This mount point will be the root of the virtual filesystem.
+  * The userspace program implements the behaviour of the virtual filesystem via 4 major operations:
+    * **getattr** - returns the attributes (directory or regular file, access rights, size, etc.) for a given virtual path
+    * **readdir** - returns the content (other directories and regular files) for a given virtual path of a directory
+    * **read** - returns the content of a file
+    * **open** - allows a file to be opened or not
+
+## Files Protocol
+
+The **Files Protocol** wrap these 4 operations in an XMPP exchange of messages between **Wyliodrin Cloud** and **wyliodrind** using the **files** tag. The **action** attribute correlate to the FUSE operations as follows:
+  * **getattr** - **attributes**
+  * **readdir** - **list**
+  * **read** - **read**
+  * **open** - there is no correspondent, all files are opened
+
+![Files protocol](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/protocol_files.png)
+
+In the **settings_{BOARDTYPE}.json** file, the **mount_file** entry points to the mount point location of the virtual filesystem and the **build_file** entry points to a path where the projects will be built. When the user wants to launch a project, the **Build Protocol** is triggered. In the XMPP message exchange of the **Build Protocol**, the **Wyliodrin Cloud** sends the **PROJECT_ID**. Using this info, the following copy command will be executed: `cp -rf {MOUNT_PATH}/{PROJECT_ID} {BUILD_PATH}`. This is the moment when the **Files Protocol** is triggered**. FUSE will trigger its 4 major operations. When an operation is triggers, an XMPP message is sent to the **Wyliodrin Cloud** requesting the needed info** and the program's execution is mutex locked using conditional variables. Once the **Wyliodrin Cloud**'s response is received, the execution is unlocked.
+
+Bellow is an example of XMPP message exchange between **Cloud** and **wyliodrind**
 
 ``` xml
 <!-- SEND Get attributes for a project path -->
@@ -105,7 +131,10 @@ int main() {
 <!-- Same flow is followed for the rest of the files listed in the project's directory -->
 ```
 
+
 ## Alternative to FUSE
+
+If for some reason FUSE is not available, the files will be fetched from **Wyliodrin Cloud** via HTTPS. The address from where the files should be fetched is passed to **wyliodrind** via the **Build Protocol**.
 
 
 
