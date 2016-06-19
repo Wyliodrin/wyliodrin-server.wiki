@@ -119,6 +119,35 @@ int main() {
 
 # Processes status protocol
 
+## Example of XMPP message exchange between Cloud and wyliodrind
+
+``` xml
+<!-- RECEIVED: Send processes status request --> 
+<message to="matei94_pie@wyliodrin.com" from="matei94@wyliodrin.com/64a51eaa">
+  <ps gadgetid="matei94_pie@wyliodrin.com" xmlns="wyliodrin" action="send" request="52"/>
+</message> 
+
+<!-- SENT: Processes status -->
+<message to="Matei94@wyliodrin.com">
+   <info xmlns="wyliodrin" data="ps">
+      <ps pid="1" cpu="50" mem="1334" name="(systemd)"/>
+      <ps pid="2" cpu="50" mem="0" name="(kthreadd)"/>
+      <ps pid="3" cpu="50" mem="0" name="(ksoftirqd/0)"/>
+      ...
+   </info>
+</message>
+
+<!-- RECEIVED: Kill process with pid = 627 -->
+<message to="matei94_pie@wyliodrin.com" from="matei94@wyliodrin.com/64a51eaa">
+	<ps pid="627" gadgetid="matei94_pie@wyliodrin.com" xmlns="wyliodrin" action="kill" request="52"/>
+</message>
+
+<!-- RECEIVED: Stop sending processes status -->
+<message to="matei94_pie@wyliodrin.com" from="matei94@wyliodrin.com/64a51eaa">
+	<ps gadgetid="matei94_pie@wyliodrin.com" xmlns="wyliodrin" action="stop" request="52"/>
+</message>
+```
+
 
 
 
@@ -171,6 +200,66 @@ int main() {
 
 
 # Build protocol
+
+## Example of XMPP message exchange between Cloud and wyliodrind
+
+``` xml
+<!-- RECEIVED Build request-->
+<message to="matei94_pie@wyliodrin.com" from="matei94@wyliodrin.com/1411b713">
+    <make projectid="1e0104f7-44c1-4840-bb0c-499d9eb20be6" gadgetid="matei94_pie@wyliodrin.com" xmlns="wyliodrin" address="https://projects.wyliodrin.com/projects/download/9aead5e2-057b-47be-b163-b075fbe1ee16" action="build" request="53"/>
+</message> 
+
+<!-- SENT: An stdout output message -->
+<message to="Matei94@wyliodrin.com">
+    <make source="stdout" xmlns="wyliodrin" response="working" action="build" request="53">
+        Z2NjICAtZyAtV2FsbCAtSS91c3IvbG9jYWwvaW5jbHVkZSAtRFJBU1BCRVJSWVBJICAtREVNQkVEREVEPXJhc3BiZXJyeXBpICAtYyAtbyBtYWluLm8gbWFpbi5jCg==
+    </make>
+</message> 
+
+<!-- SENT: An sterr output message -->
+<message to="Matei94@wyliodrin.com">
+    <make source="stderr" xmlns="wyliodrin" response="working" action="build" request="53">
+        bWFpbi5jOiBJbiBmdW5jdGlvbiAnbWFpbic6Cg==
+    </make>
+</message> 
+
+<!-- SEND: Other stdout and/or stderr messages -->
+<!-- All the stdout and agregated messages form the Base64 Encoding of the build output messages. Example:
+Verifying Project
+gcc  -g -Wall -I/usr/local/include -DRASPBERRYPI  -DEMBEDDED=raspberrypi  -c -o main.o main.c
+main.c: In function 'main':
+main.c:7:3: error: parameter 'i' is initialized
+   int i = 0;
+   ^
+main.c:8:3: error: expected declaration specifiers before 'while'
+   while(environ[i]) {
+   ^
+main.c:11:3: error: expected declaration specifiers before 'return'
+   return 0;
+   ^
+main.c:12:1: error: expected declaration specifiers before '}' token
+ }
+ ^
+main.c:7:7: error: declaration for parameter 'i' but no such parameter
+   int i = 0;
+       ^
+main.c:12:1: error: expected '{' at end of input
+ }
+ ^
+main.c:12:1: warning: control reaches end of non-void function [-Wreturn-type]
+ }
+ ^
+make: *** [main.o] Error 1
+<builtin>: recipe for target 'main.o' failed
+Project has errors
+-->
+
+<!-- SENT: The response to the build request -->
+<message to="Matei94@wyliodrin.com">
+    <make code="512" xmlns="wyliodrin" response="done" action="build" request="53"/>
+</message> 
+```
+
 
 
 
