@@ -144,13 +144,24 @@ If for some reason FUSE is not available, the files will be fetched from **Wylio
 
 The user must be able to investigate the status of his board. For this purpose, the **Wyliodrin Cloud** provides such an investigation tool.
 
+The logs are buffered and sent to the **Wyliodrin Cloud** periodically via HTTPS. The buffered is emptied after every call.
 
+The logs are sent via a POST method at `https://{DOMAIN}/gadgets/logs/{JID}`. The body of the POST method is a JSON with a **str** key whose value is a string representing the logs. The logs are separated via '\n' and have the following format: [{LOG_LEVEL} {TIME}] {LOG_MESSAGE}]
 
+Example of such a JSON:
+
+```JSON
+{"str":"[INFO: Sun Jun 19 12:46:05 2016] IP address: eth0 <192.168.1.7>"}
 ```
-URL = https://wyliodrin.com/gadgets/logs/matei94_pie@wyliodrin.com
 
-{"str":"[INFO: Sun Jun 19 12:46:05 2016] XMPP connection established\n[INFO: Sun Jun 19 12:46:05 2016] Successfully subscribed to whypsrv\n[INFO: Sun Jun 19 12:46:05 2016] Owner is online\n[INFO: Sun Jun 19 12:46:05 2016] IP address: eth0 <192.168.1.7>"}
-```
+![Logs protocol](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/protocol_logs.png)
+
+In order to see the sent logs, follow the indications in the figures bellow.
+
+![Logs screenshot 1](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/wylio_ss_logs_1.png)
+
+![Logs screenshot 1](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/wylio_ss_logs_2.png)
+
 
 
 
