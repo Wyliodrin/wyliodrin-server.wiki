@@ -113,6 +113,12 @@ int main() {
 
 # Log protocol
 
+```
+URL = https://wyliodrin.com/gadgets/logs/matei94_pie@wyliodrin.com
+
+{"str":"[INFO: Sun Jun 19 12:46:05 2016] XMPP connection established\n[INFO: Sun Jun 19 12:46:05 2016] Successfully subscribed to whypsrv\n[INFO: Sun Jun 19 12:46:05 2016] Owner is online\n[INFO: Sun Jun 19 12:46:05 2016] IP address: eth0 <192.168.1.7>"}
+```
+
 
 
 
