@@ -1,4 +1,9 @@
 # Architecture
+
+
+
+
+
 # Technologies used
   * CMake
   * Jansson
@@ -8,11 +13,114 @@
   * Fuse
   * Base64 (Ryan Martell's implementation)
 
+
+
+
+
 # Reading the configuration files using Jansson
+
+
+
+
+
 # XMPP communication using Strophe
+
+
+
+
+
 # Virtual filesystem using FUSE protocol
+
+## Example of XMPP message exchange between Cloud and wyliodrind
+
+``` xml
+<!-- SEND Get attributes for a project path -->
+<!-- 1e0104f7-44c1-4840-bb0c-499d9eb20be6 is a project id -->
+<message to="Matei94@wyliodrin.com">
+  <files xmlns="wyliodrin" path="/1e0104f7-44c1-4840-bb0c-499d9eb20be6" action="attributes" />
+</message>
+
+
+<!-- RECEIVE Directory attributes -->
+<message to="matei94_pie@wyliodrin.com" from="matei94@wyliodrin.com/1a6675bb">
+  <files xmlns="wyliodrin" path="/1e0104f7-44c1-4840-bb0c-499d9eb20be6" size="4096" type="directory" action="attributes" error="0" />
+</message>
+
+
+<!-- SEND Get directory listing -->
+<message to="Matei94@wyliodrin.com">
+  <files xmlns="wyliodrin" path="/1e0104f7-44c1-4840-bb0c-499d9eb20be6" action="list" />
+</message>
+
+
+<!-- RECEIVE Directory listing -->
+<message to="matei94_pie@wyliodrin.com" from="matei94@wyliodrin.com/1a6675bb">
+  <files xmlns="wyliodrin" path="/1e0104f7-44c1-4840-bb0c-499d9eb20be6" action="list" error="0">
+    <file filename="Makefile.arduinogalileo" size="524" />
+    <file filename="Makefile.beagleboneblack" size="451" />
+    <file filename="Makefile.edison" size="500" />
+    <file filename="Makefile.raspberrypi" size="526" />
+    <file filename="Makefile.server" size="492" />
+    <file filename="Makefile.udooneo" size="486" />
+    <file filename="license.txt" size="7732" />
+    <file filename="main.c" size="164" />
+    <file filename="widgets.json" size="326" />
+  </files>
+</message>
+
+<!-- SEND Get attributes for main.c -->
+<message to="Matei94@wyliodrin.com">
+  <files path="/1e0104f7-44c1-4840-bb0c-499d9eb20be6/main.c" xmlns="wyliodrin" action="attributes"/>
+</message>
+
+<!-- RECEIVE Attributes for main.c -->
+<message to="matei94_pie@wyliodrin.com" from="matei94@wyliodrin.com/1a6675bb">
+  <files path="/1e0104f7-44c1-4840-bb0c-499d9eb20be6/main.c" xmlns="wyliodrin" size="164" type="file" action="attributes" error="0"/>
+</message>
+
+<!-- SEND Read content of main.c -->
+SEND READ: <message to="Matei94@wyliodrin.com"><files path="/1e0104f7-44c1-4840-bb0c-499d9eb20be6/main.c" xmlns="wyliodrin" action="read"/></message>
+
+<!-- RECEIVE Content of main.c -->
+<!-- The content inside the files tag is the Base64Encoding of the following C source code:
+#include <unistd.h>
+#include <stdio.h>
+
+extern char **environ;
+
+int main() {
+  int i = 0;
+  while(environ[i]) {
+    printf("%s\n", environ[i++]);
+  }
+  return 0;
+}
+-->
+<message to="matei94_pie@wyliodrin.com" from="matei94@wyliodrin.com/1a6675bb">
+  <files length="164" path="/1e0104f7-44c1-4840-bb0c-499d9eb20be6/main.c" xmlns="wyliodrin" action="read" error="0">
+    I2luY2x1ZGUgPHVuaXN0ZC5oPgojaW5jbHVkZSA8c3RkaW8uaD4KCmV4dGVybiBjaGFyICoqZW52aXJvbjsKCmludCBtYWluKCkgewogIGludCBpID0gMDsKICB3aGlsZShlbnZpcm9uW2ldKSB7CiAgICBwcmludGYoIiVzXG4iLCBlbnZpcm9uW2krK10pOwogIH0KICByZXR1cm4gMDsKfQo=
+  </files>
+</message>
+
+<!-- Same flow is followed for the rest of the files listed in the project's directory -->
+```
+
+
+
+
+
 # Log protocol
+
+
+
+
+
 # Processes status protocol
+
+
+
+
+
 # Shell protocol
 
 ## Example of XMPP message exchange between Cloud and wyliodrind
@@ -56,7 +164,25 @@
 </message>
 ```
 
+
+
+
+
 # Build protocol
+
+
+
+
 # Communication protocol
+
+
+
+
+
 # Signals handling protocol
+
+
+
+
+
 # Wifi configuration
