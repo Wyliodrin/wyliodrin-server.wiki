@@ -167,7 +167,26 @@ In order to see the sent logs, follow the indications in the figures bellow.
 
 
 
-# Processes status protocol
+# Task Manager Protocol
+
+The user must be able to investigate the processes running on the device. For this purpose, the **Wyliodrin Cloud** provides such an investigation tool.
+
+![Logs screenshot 1](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/wylio_ss_tasks_1.png)
+
+![Logs screenshot 1](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/wylio_ss_tasks_2.png)
+
+![Logs screenshot 1](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/protocol_tasks.png)
+
+## Protocol description
+
+The messages exchange for this protocol are enclosed in the **ps** tag. This tag contains the **action** attribute whose value can be:
+  * **send** - Start sending processes status.
+    * Now processes status info will be sent periodically to the **Wyliodrin Cloud**.
+    * The processes status info is wrapped in a **info** tag.
+    * The **info** tag has nested a **ps** tag for every process running on the device.
+    * The **ps** tag contains the **pid**, **cpu** (for cpu load), **mem** (for memory usage) and **name**.
+  * **kill** - Kill processes whose pid is equal to the value of the **pid** attribute.
+  * **stop** - Stop sending processes status info
 
 ## Example of XMPP message exchange between Cloud and wyliodrind
 
@@ -202,7 +221,24 @@ In order to see the sent logs, follow the indications in the figures bellow.
 
 
 
-# Shell protocol
+# Shells
+
+A user must have access to a regular shell in order to supplement the functional of the **Wyliodrin Cloud**. A regular shell is opened when the user request a normal shell, or when the user runs a project.
+
+The **Shell Protocol** messages are wrapped in the **shells** tag. This tag has 7 action values:
+  * **open** - Open a new shell with specified width and height. In device's answer will be an **response** attribute whose values can be **done** or **error**. In case that the response is done, the **shellid** attribute is also included, letting the **Wyliodrin Cloud** know what id has received the requested shell.
+  * **keys** - Sent from **Wyliodrin Cloud** to the device when the user types something in the shell. Sent also from the device to **Wyliodrin Cloud** when the shell has some data in its output pipe.
+  * **resize** - Shell resize request with specified width and height.
+  * **disconnect** - This means that the user is no longer connected to the shell and the device shouldn't sent any more data as the user will not see it. This is sent when project is running and the user closes the project tab.
+  * **close** - Close a shell.
+  * **status** - Request status info about a project's shell. The response will include the **running** attribute whose value can be true or false according whether the device runs the project at the moment or not.
+  * **poweroff** - Power off the device.
+
+It is important for the projects to run independently of the connection status between the device and **Wyliodrin Cloud**. If for some reason the connection becomes unavailable, the project must continue to run. For this reason, all the messages involved in the **Shell Protocol** are exchanges between **wyliodrind** and **hypervisor** via two Redis Pub/Sub channel: **whypsrv** and **wsrvhyp**. The messages exchanged over these channels are wrapped using MessagePack.
+
+**wyliodrind** is subscribed to **whypsrv** and the **hypervisor** publishes here the messages related to the **Shell Protocol**. The messages are retrieved by **wyliodrind**, converted from the MessagePack format into XMPP compliant messages and sent to the **Wyliodrin Cloud**.
+
+**hypervisor** is subscribed to **wsrvhyp** and **wyliodrind** publishes here the messages received from the **Wyliodrin Cloud**. Prior to publishing, the messages are converted in MessagePack format.
 
 ## Example of XMPP message exchange between Cloud and wyliodrind
 
