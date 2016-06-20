@@ -6,6 +6,7 @@
 
 # Technologies used
   * CMake
+  * SWIG
   * Jansson
   * Strophe
   * Redis Pub/Sub
@@ -398,7 +399,14 @@ The **Communication Protocol** happens between two devices. The messages that th
 
 
 
-# Signals handling protocol
+# Sensor Data
+
+Another cool feature of **Wyliodrin** is that the user is able to see sensor data in a Dashboard. This means that the device can pick up data using different sensor and send it to the **Wyliodrin Cloud** in order to be displayed in a nice graph.
+
+The project that runs on the board calls the **Send signal** method with the signal name and value. This method will push the signal values in JSON format in a Redis list named **{PROJECTID}**. After the push, the program will publish on the **wyliodrin** Redis Pub/Sub channel the value **signal:{PROJECTID}** in order to let **wyliodrind** know that there are some signals for the project with the id equals to **{PROJECTID}** that needs to be sent to the **Wyliodrin Cloud**. Now **wyliodrind** fetches the data from the **{PROJECTID}** list, packs it in JSON format and sends it to the **Wyliodrin Cloud** via HTTPS.
+
+![Files protocol](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/protocol_signal.png)
+
 ```
 http://wyliodrin.com/signals/send
 
