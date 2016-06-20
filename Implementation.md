@@ -240,6 +240,8 @@ It is important for the projects to run independently of the connection status b
 
 **hypervisor** is subscribed to **wsrvhyp** and **wyliodrind** publishes here the messages received from the **Wyliodrin Cloud**. Prior to publishing, the messages are converted in MessagePack format.
 
+![Files protocol](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/protocol_shell.png)
+
 ## Example of XMPP message exchange between Cloud and wyliodrind
 
 ``` xml
@@ -286,6 +288,14 @@ It is important for the projects to run independently of the connection status b
 
 
 # Build protocol
+
+The building of projects is done via Makefiles. The Makefiles are created by the **Wyliodrin Cloud** and fetched by the device via the **Files Protocol**. Multiple makefiles are fetched, but only one is run depending on the device type (Raspberry Pi, Intel Edison, etc.).
+
+The **Build Protocol** is triggered when the user click the box corresponding to one of his devices below the **Run application on** section. The messages sent in this protocol are wrapped in the **make** tag. The stdout and stderr messages obtained during the **make build** phase are sent to the **Wyliodrin Cloud**, the difference between the two being made via the **source** attribute.
+
+The **action** key that comes inside the **make** tag comes can hold two values: **build** and **close**. The **build** action is accompanied by the **projectid** attribute that will be used by the **Files Protocol** to fetch the project's files and the **address** attribute that will be used to fetch the files on the device in case FUSE is not available.
+
+![Files protocol](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/protocol_build.png)
 
 ## Example of XMPP message exchange between Cloud and wyliodrind
 
@@ -351,9 +361,20 @@ Project has errors
 
 
 # Communication protocol
+
+One cool feature of Wyliodrin is that a device can send messages to other devices. The messages are filtered using labels.
+
+The **Communication Protocol** happens between two devices. The messages that this protocol covers are wrapped in the **communication** tag. The protocol is to be analyzed from the perspective of the **Sender** and the **Receiver**.
+
+  * The **Receiver** runs a program that waits for incoming messages. This is done using the **On message** block. He must set a handler function that will be triggered when a message with the specified label appears.
+  * The **Sender** runs a program that sends a message to another device with a specified label. This message is passed from the running program to **wyliodrind** via a Redis Pub/Sub channel named **communication_server:{LABEL}**. The message is a JSON object with the **id** field containing the jid of the receiver and the **data** field containing the message.
+  * **wyliodrind** is subscribe to the **communication_server:*** pattern. It gets the message and sends it via XMPP to the intended receiver. The label is put in the **port** attribute of the **communication** tag and the data is Base64 encoded.
+  * The XMPP message is received by the **wyliodrind** daemon of the intended receiver. The message is packed in JSON format and sent to the **communication_client:{LABEL}** Redis Pub/Sub channel. The **{LABEL}** is the **port** value of the XMPP message.
+  * The JSON message is received by the receiver's running program and calls the handler specified previously.
+
 ``` xml
-3) "communication_client:greeting"
-4) "{\"from\": \"matei94_pie@wyliodrin.com/c2b0c909\", \"data\": \"\\\"Hello\\\"\"}"
+3) "communication_server:greeting"
+4) {"data": "Hello", "id": "matei94_pie@wyliodrin.com"}
 
 <!-- SEND: Communication message to B -->
 <message to="matei94_pieB@wyliodrin.com">
@@ -367,9 +388,11 @@ Project has errors
 	</communication>
 </message> 
 
-3) "communication_server:greeting"
-4) "{\"data\": \"\\\"Hello\\\"\", \"id\": \"matei94_pie@wyliodrin.com\"}"
+3) "communication_client:greeting"
+4) {"from": "matei94_pie@wyliodrin.com/c2b0c909", "data": "Hello"}
 ```
+
+![Files protocol](https://raw.githubusercontent.com/Wyliodrin/wyliodrin-server/master/docs/images/protocol_communication.png)
 
 
 
